@@ -10,13 +10,29 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(pointer: fine)').matches;
   const rand = (min, max) => Math.random() * (max - min) + min;
+  const TAU = Math.PI * 2;
+
+  /* cached theme values — avoids getComputedStyle inside animation frames */
+  let cachedHue = 285, cachedChaos = .7;
+  function syncVars() {
+    const cs = getComputedStyle(root);
+    const h = parseFloat(cs.getPropertyValue('--hue'));
+    const c = parseFloat(cs.getPropertyValue('--chaos'));
+    if (!Number.isNaN(h)) cachedHue = h;
+    if (!Number.isNaN(c)) cachedChaos = c;
+  }
+  function debounce(fn, wait = 140) {
+    let t;
+    return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); };
+  }
+  syncVars();
 
   /* ---------- ambient particle canvas ---------- */
   (() => {
     const canvas = $('#bg-canvas');
     if (!canvas || reduced) return;
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, particles = [];
+    let w = 0, h = 0, particles = [], tick = 0;
     const pointer = { x: -1000, y: -1000 };
 
     function resize() {
@@ -33,16 +49,9 @@
       }));
     }
 
-    const styles = getComputedStyle(root);
-    function hueShift() {
-      const h = parseFloat(styles.getPropertyValue('--hue')) || 285;
-      return h;
-    }
-
-    let frame = 0;
     function draw() {
+      if (document.hidden || tick++ % 2 === 1) { requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, w, h);
-      const hue = hueShift();
       for (const p of particles) {
         p.x += p.vx; p.y += p.vy;
         if (p.x < -10) p.x = w + 10; if (p.x > w + 10) p.x = -10;
@@ -50,19 +59,22 @@
         const dx = p.x - pointer.x, dy = p.y - pointer.y;
         const d2 = dx * dx + dy * dy;
         if (d2 < 20000 && d2 > 1) { p.x += dx / d2 * 18; p.y += dy / d2 * 18; }
-        const glow = 6 + p.r * 4;
+        /* cheap two-circle glow instead of per-particle shadowBlur */
+        ctx.globalAlpha = p.a * .16;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hue + (p.r * 20)}, 100%, 78%, ${p.a})`;
-        ctx.shadowBlur = glow;
-        ctx.shadowColor = `hsla(${hue + 60}, 100%, 65%, .7)`;
+        ctx.arc(p.x, p.y, p.r * 3.4 + 4, 0, TAU);
+        ctx.fillStyle = `hsl(${cachedHue + 60} 100% 65%)`;
+        ctx.fill();
+        ctx.globalAlpha = p.a;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, TAU);
+        ctx.fillStyle = `hsl(${cachedHue + p.r * 20} 100% 78%)`;
         ctx.fill();
       }
-      ctx.shadowBlur = 0;
-      frame++;
+      ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
     }
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', debounce(resize));
     window.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
     resize(); draw();
   })();
@@ -72,8 +84,8 @@
     const canvas = $('#neural-canvas');
     if (!canvas || reduced) return;
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, nodes = [], pulses = [], frame = 0;
-    const hue = () => parseFloat(getComputedStyle(root).getPropertyValue('--hue')) || 285;
+    let w = 0, h = 0, nodes = [], pulses = [], frame = 0, tick = 0;
+    const edgeBuckets = [[], [], [], []];
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = window.innerWidth; h = window.innerHeight;
@@ -88,26 +100,37 @@
       pulses = [];
     }
     function draw() {
+      if (document.hidden || tick++ % 2 === 1) { requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, w, h);
-      const hh = hue();
       for (const n of nodes) {
         n.x += n.vx; n.y += n.vy;
         if (n.x < 0 || n.x > w) n.vx *= -1;
         if (n.y < 0 || n.y > h) n.vy *= -1;
       }
+      /* batch nearby connections into four alpha buckets (4 strokes/frame) */
+      for (const bucket of edgeBuckets) bucket.length = 0;
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
           const a = nodes[i], b = nodes[j];
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const d2 = dx * dx + dy * dy;
+          const d2 = (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
           if (d2 < 24000) {
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
-            ctx.strokeStyle = `hsla(${hh + 40}, 100%, 72%, ${(1 - d2 / 24000) * .22})`;
-            ctx.lineWidth = .7;
-            ctx.stroke();
+            const strength = 1 - d2 / 24000;
+            const bucket = edgeBuckets[Math.min(3, (strength * 4) | 0)];
+            bucket.push(a.x, a.y, b.x, b.y);
           }
         }
+      }
+      ctx.lineWidth = .7;
+      for (let b = 0; b < 4; b++) {
+        const arr = edgeBuckets[b];
+        if (!arr.length) continue;
+        ctx.beginPath();
+        for (let k = 0; k < arr.length; k += 4) {
+          ctx.moveTo(arr[k], arr[k + 1]);
+          ctx.lineTo(arr[k + 2], arr[k + 3]);
+        }
+        ctx.strokeStyle = `hsla(${cachedHue + 40} 100% 72% ${((b + 1) / 4) * .22})`;
+        ctx.stroke();
       }
       if (frame++ % 14 === 0 && nodes.length > 1) {
         const a = nodes[Math.floor(Math.random() * nodes.length)];
@@ -124,21 +147,26 @@
         if (p.t >= 1) return false;
         const x = p.a.x + (p.b.x - p.a.x) * p.t;
         const y = p.a.y + (p.b.y - p.a.y) * p.t;
-        ctx.beginPath();
-        ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hh + 90}, 100%, 80%, .9)`;
-        ctx.shadowBlur = 14; ctx.shadowColor = `hsl(${hh + 60} 100% 70%)`;
-        ctx.fill(); ctx.shadowBlur = 0;
+        ctx.globalAlpha = .22;
+        ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU);
+        ctx.fillStyle = `hsl(${cachedHue + 60} 100% 70%)`; ctx.fill();
+        ctx.globalAlpha = .95;
+        ctx.beginPath(); ctx.arc(x, y, 2.2, 0, TAU);
+        ctx.fillStyle = `hsl(${cachedHue + 90} 100% 80%)`; ctx.fill();
         return true;
       });
       for (const n of nodes) {
-        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${hh}, 100%, 78%, .5)`;
-        ctx.fill();
+        ctx.globalAlpha = .12;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 3, 0, TAU);
+        ctx.fillStyle = `hsl(${cachedHue + 50} 100% 70%)`; ctx.fill();
+        ctx.globalAlpha = .55;
+        ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, TAU);
+        ctx.fillStyle = `hsl(${cachedHue} 100% 78%)`; ctx.fill();
       }
+      ctx.globalAlpha = 1;
       requestAnimationFrame(draw);
     }
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', debounce(resize));
     resize(); draw();
   })();
 
@@ -234,7 +262,7 @@
 
   /* ---------- 3D tilt cards + magnetic buttons ---------- */
   if (finePointer && !reduced) {
-    const tiltStrength = () => 4 + (parseFloat(getComputedStyle(root).getPropertyValue('--chaos')) || .7) * 8;
+    const tiltStrength = () => 4 + cachedChaos * 8;
     $$('.tilt-card').forEach(card => {
       card.addEventListener('mousemove', e => {
         const r = card.getBoundingClientRect();
@@ -311,7 +339,7 @@
   /* ---------- confetti ---------- */
   function confetti(x, y, count = 70) {
     if (reduced) return;
-    const hue = parseFloat(getComputedStyle(root).getPropertyValue('--hue')) || 285;
+    const hue = cachedHue;
     for (let i = 0; i < count; i++) {
       const c = document.createElement('div');
       c.className = 'confetti';
@@ -335,7 +363,8 @@
   }
   $('#vibe-check')?.addEventListener('click', e => {
     confetti(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 90);
-    root.style.setProperty('--hue', String(Math.floor(rand(0, 360))));
+    cachedHue = Math.floor(rand(0, 360));
+    root.style.setProperty('--hue', String(cachedHue));
     const btn = e.currentTarget;
     const old = btn.innerHTML;
     btn.innerHTML = 'vibes maxed ✨';
@@ -344,8 +373,8 @@
 
   /* ---------- theme cycler ---------- */
   $('#theme-cycler')?.addEventListener('click', e => {
-    const current = parseFloat(getComputedStyle(root).getPropertyValue('--hue')) || 285;
-    root.style.setProperty('--hue', String((current + Math.floor(rand(45, 150))) % 360));
+    cachedHue = (cachedHue + Math.floor(rand(45, 150))) % 360;
+    root.style.setProperty('--hue', String(cachedHue));
     rippleBurst(e.currentTarget, 18, 1);
   });
 
@@ -363,7 +392,8 @@
     chaos: $('#chaos'), glow: $('#glow'), blur: $('#blur'), speed: $('#speed')
   };
   function applyVibes() {
-    root.style.setProperty('--chaos', String(sliders.chaos.value / 100));
+    cachedChaos = sliders.chaos.value / 100;
+    root.style.setProperty('--chaos', String(cachedChaos));
     root.style.setProperty('--glow', String(sliders.glow.value / 100));
     root.style.setProperty('--blur', sliders.blur.value + 'px');
     root.style.setProperty('--speed', String(sliders.speed.value / 100));
@@ -374,20 +404,22 @@
     sliders.glow.value = Math.floor(rand(20, 201));
     sliders.blur.value = Math.floor(rand(0, 41));
     sliders.speed.value = Math.floor(rand(20, 251));
-    root.style.setProperty('--hue', String(Math.floor(rand(0, 360))));
+    cachedHue = Math.floor(rand(0, 360));
+    root.style.setProperty('--hue', String(cachedHue));
     applyVibes();
     rippleBurst(e.currentTarget, 20, 1);
   });
   $('#vibe-reset')?.addEventListener('click', () => {
     for (const [k, v] of Object.entries(defaults)) sliders[k].value = v;
+    cachedHue = 285;
     root.style.setProperty('--hue', '285');
     applyVibes();
   });
 
   /* ---------- extra eye candy: spotlight, progress, sparkles, parallax ---------- */
   window.addEventListener('pointermove', e => {
-    root.style.setProperty('--mx', e.clientX + 'px');
-    root.style.setProperty('--my', e.clientY + 'px');
+    document.body.style.setProperty('--mx', e.clientX + 'px');
+    document.body.style.setProperty('--my', e.clientY + 'px');
   }, { passive: true });
 
   const progress = $('#scroll-progress');
@@ -398,8 +430,7 @@
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
     if (progress) progress.style.transform = `scaleX(${Math.max(p, .002)})`;
-    const chaos = parseFloat(getComputedStyle(root).getPropertyValue('--chaos')) || .7;
-    const vibes = Math.round(55 + p * 40 + chaos * 12);
+    const vibes = Math.round(55 + p * 40 + cachedChaos * 12);
     if (meterFill) meterFill.style.width = Math.min(vibes, 100) + '%';
     if (meterValue) meterValue.textContent = vibes >= 99 ? 'MAX' : vibes + '%';
     scrollTicking = false;
