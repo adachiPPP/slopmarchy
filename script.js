@@ -173,10 +173,19 @@
   /* ---------- cursor glow + trail + click ripples ---------- */
   if (finePointer && !reduced) {
     const glow = $('#cursor-glow');
-    let tx = -500, ty = -500, cx = -500, cy = -500, lastTrail = 0, trailCount = 0;
+    const ring = $('#cursor-ring');
+    const coord = $('#coord-hud');
+    let tx = -500, ty = -500, cx = -500, cy = -500, lastTrail = 0, lastCoord = 0, trailCount = 0;
     window.addEventListener('pointermove', e => {
       tx = e.clientX; ty = e.clientY;
       if (glow) glow.style.opacity = '1';
+      if (ring) ring.style.opacity = '1';
+      if (coord && performance.now() - lastCoord > 80) {
+        lastCoord = performance.now();
+        coord.textContent = `X:${String(e.clientX).padStart(4, '0')} Y:${String(e.clientY).padStart(4, '0')} · VIBE: OK`;
+        coord.style.transform = `translate(${e.clientX + 24}px, ${e.clientY + 22}px)`;
+        coord.style.opacity = '1';
+      }
       const now = performance.now();
       if (now - lastTrail > 45 && trailCount < 24) {
         lastTrail = now;
@@ -193,8 +202,11 @@
     (function follow() {
       cx += (tx - cx) * .14; cy += (ty - cy) * .14;
       if (glow) glow.style.transform = `translate(${cx}px, ${cy}px)`;
+      if (ring) ring.style.transform = `translate(${cx}px, ${cy}px)`;
       requestAnimationFrame(follow);
     })();
+    document.addEventListener('pointerdown', () => ring?.classList.add('active'));
+    document.addEventListener('pointerup', () => ring?.classList.remove('active'));
     document.addEventListener('pointerdown', e => {
       if (e.target.closest('a, button, .pill, .tab, summary')) {
         const r = document.createElement('div');
@@ -212,6 +224,10 @@
       if (entry.isIntersecting) {
         entry.target.classList.add('visible');
         revealObserver.unobserve(entry.target);
+        if (!reduced && finePointer && entry.target.matches('.card, .rule, .quote, .stat, .intro-card')) {
+          const r = entry.target.getBoundingClientRect();
+          sparkle(r.left + r.width / 2, r.top + 24, 4);
+        }
       }
     }
   }, { threshold: .12, rootMargin: '0px 0px -50px 0px' });
@@ -416,6 +432,22 @@
     applyVibes();
   });
 
+  /* ---------- twinkling starfield ---------- */
+  (() => {
+    const field = $('#starfield');
+    if (!field || reduced) return;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 36; i++) {
+      const s = document.createElement('i');
+      s.style.left = rand(0, 100) + '%';
+      s.style.top = rand(0, 100) + '%';
+      s.style.setProperty('--d', rand(1.4, 5) + 's');
+      s.style.animationDelay = (-rand(0, 5)) + 's';
+      frag.appendChild(s);
+    }
+    field.appendChild(frag);
+  })();
+
   /* ---------- extra eye candy: spotlight, progress, sparkles, parallax ---------- */
   window.addEventListener('pointermove', e => {
     document.body.style.setProperty('--mx', e.clientX + 'px');
@@ -423,12 +455,17 @@
   }, { passive: true });
 
   const progress = $('#scroll-progress');
+  const footerEl = $('footer');
   const meterFill = $('#meter-fill');
   const meterValue = $('#meter-value');
   let scrollTicking = false;
   function updateScroll() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     const p = max > 0 ? Math.min(Math.max(window.scrollY / max, 0), 1) : 0;
+    document.body.style.setProperty('--scroll', p.toFixed(3));
+    if (footerEl) {
+      document.body.classList.toggle('at-bottom', footerEl.getBoundingClientRect().top < window.innerHeight * .8);
+    }
     if (progress) progress.style.transform = `scaleX(${Math.max(p, .002)})`;
     const vibes = Math.round(55 + p * 40 + cachedChaos * 12);
     if (meterFill) meterFill.style.width = Math.min(vibes, 100) + '%';
@@ -496,6 +533,18 @@
     }, 900);
   }
 
+  /* ---------- rotating AI thoughts ---------- */
+  const thinkingText = $('#thinking-text');
+  if (thinkingText && !reduced) {
+    const thoughts = [
+      'generating taste', 'hallucinating keymaps', 'rendering 212 gradients',
+      'asking AI for permission', 'deleting restraint', 'regenerating cat wallpaper',
+      'compiling vibes', 'negotiating with Hyprland', 'counting browser tabs'
+    ];
+    let ti = 0;
+    setInterval(() => { thinkingText.textContent = thoughts[ti++ % thoughts.length]; }, 2400);
+  }
+
   /* ---------- AI prompt bar ---------- */
   const promptForm = $('#ai-prompt');
   const aiInput = $('#ai-input');
@@ -510,6 +559,20 @@
     'that is a great question. i have answered it with 47 keymaps and a horoscope.',
     'ERROR 418: I\'m a teapot with a tiling window manager.'
   ];
+  const placeholders = [
+    'ask the AI to add more glow…',
+    'type a prompt, get a hallucination…',
+    'omarchy but make it unhinged…',
+    'generate 10,000 themes for fun…',
+    'ask why taste.so is missing…',
+    'prompt the model with vibes…'
+  ];
+  let phIndex = 0;
+  setInterval(() => {
+    if (aiInput && document.activeElement !== aiInput) {
+      aiInput.placeholder = placeholders[phIndex++ % placeholders.length];
+    }
+  }, 2600);
   let replyTimer;
   promptForm?.addEventListener('submit', e => {
     e.preventDefault();
@@ -526,6 +589,48 @@
     sparkle(r.left + r.width / 2, r.top, 12);
     confetti(r.left + r.width / 2, r.top, 16);
   });
+
+  /* ---------- link text scramble on hover ---------- */
+  const scrambleChars = '!<>-_\\/[]{}—=+*^?#';
+  const scrambling = new WeakMap();
+  $$('.nav-links a, .footer-links a').forEach(el => {
+    const original = el.textContent;
+    el.addEventListener('mouseenter', () => {
+      if (scrambling.has(el)) clearInterval(scrambling.get(el));
+      let i = 0;
+      const timer = setInterval(() => {
+        el.textContent = original.split('').map((ch, idx) =>
+          idx < i ? ch : scrambleChars[Math.floor(rand(0, scrambleChars.length))]
+        ).join('');
+        if (++i > original.length) {
+          clearInterval(timer); scrambling.delete(el); el.textContent = original;
+        }
+      }, 28);
+      scrambling.set(el, timer);
+    });
+  });
+
+  /* ---------- konami code: rainbow mode ---------- */
+  const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let kpos = 0, rainbowTimer = null;
+  window.addEventListener('keydown', e => {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === konami[kpos]) {
+      kpos++;
+      if (kpos === konami.length) { kpos = 0; toggleRainbow(); }
+    } else {
+      kpos = key === konami[0] ? 1 : 0;
+    }
+  });
+  function toggleRainbow() {
+    if (rainbowTimer) { clearInterval(rainbowTimer); rainbowTimer = null; return; }
+    rainbowTimer = setInterval(() => {
+      cachedHue = (cachedHue + 9) % 360;
+      root.style.setProperty('--hue', String(cachedHue));
+    }, 90);
+    confetti(window.innerWidth / 2, window.innerHeight / 2, 90);
+  }
 
   /* ---------- back to top ---------- */
   $('#back-to-top')?.addEventListener('click', () => {
