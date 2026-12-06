@@ -21,6 +21,9 @@
   <div class="orb orb-3"></div>
   <div class="grid-floor"></div>
   <div class="vapor-sun"></div>
+  <div class="aurora-ribbon" aria-hidden="true"></div>
+  <div class="rainbow-overlay" aria-hidden="true"></div>
+  <div class="bg-dots" aria-hidden="true"></div>
   <div class="bokeh-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="emoji-rain" aria-hidden="true"><span>✨</span><span>💠</span><span>🧠</span><span>✦</span><span>🔥</span><span>🌀</span><span>💫</span><span>⭐</span></div>
   <div class="starfield" id="starfield" aria-hidden="true"></div>
@@ -44,6 +47,7 @@
 <div class="coord-hud" id="coord-hud" aria-hidden="true">X:0000 Y:0000 · VIBE: OK</div>
 <div class="edge-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <div class="corner-ribbon" aria-hidden="true">100% VIBECODED ✦</div>
+<div class="ai-watermark" aria-hidden="true">AI GENERATED · AI GENERATED · AI GENERATED · AI GENERATED</div>
 <div class="confetti-rain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="sticker-bomb" aria-hidden="true"><span>✨ vibe</span><span>neon yes</span><span>0 taste</span><span>slop™</span><span>glow++</span><span>certified unhinged</span></div>
 <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -94,10 +98,12 @@
     <a href="#faq">faq</a>
   </nav>
   <div class="header-actions">
+    <span class="header-counter" id="header-counter" aria-hidden="true">✦ VIBES: 9,847</span>
     <button class="icon-btn" id="theme-cycler" type="button" title="Roll the color wheels" aria-label="Change color theme">🎨</button>
     <a class="btn btn-primary btn-sm magnetic" href="#install">install now <span aria-hidden="true">↗</span></a>
   </div>
 </header>
+<div class="emoji-marquee" aria-hidden="true"><div>✨ ✦ 💠 🔥 🌀 💫 ⭐ 🧠 ✨ ✦ 💠 🔥 🌀 💫 ⭐ 🧠 ✨ ✦ 💠 🔥 🌀 💫 ⭐ 🧠</div></div>
 
 <main>
   <!-- HERO -->
@@ -152,6 +158,7 @@
     <div class="hero-visual reveal" style="--d:.1s">
       <div class="scan-beam" aria-hidden="true"></div>
       <div class="orbit-ring" aria-hidden="true"></div>
+      <div class="wire-cube" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="desktop-mock" id="desktop-mock">
         <div class="mock-glow"></div>
         <div class="mock-titlebar">
@@ -207,11 +214,17 @@
         <span>✦ HYPERLAND</span><span>◈ MAXIMAL VIBES</span><span>✦ SELF-HEALING DOTFILES</span>
         <span>◈ 10,000 AI THEMES</span><span>✦ ZERO TASTE</span><span>◈ ONE KEYMAP TO RULE THEM ALL</span>
         <span>✦ OMARCHY, BUT WORSE</span><span>◈ OMARCHY IS VIBECODED TOO</span><span>✦ 10,000× MORE VIBECODED</span>
+        <span>◈ AGENTIC VIBES</span><span>✦ LATENT SPACE CATS</span><span>◈ SYNERGY™</span>
+        <span>✦ QUANTUM GLOW</span><span>◈ NEURAL DOTFILES</span><span>✦ PARADIGM SHIFT</span>
+        <span>◈ MULTIMODAL SLOP</span><span>✦ PROMPT-ENGINEERED TASTE</span><span>◈ ZERO SHOT INSTALL</span>
       </div>
       <div class="ticker-group">
         <span>✦ HYPERLAND</span><span>◈ MAXIMAL VIBES</span><span>✦ SELF-HEALING DOTFILES</span>
         <span>◈ 10,000 AI THEMES</span><span>✦ ZERO TASTE</span><span>◈ ONE KEYMAP TO RULE THEM ALL</span>
         <span>✦ OMARCHY, BUT WORSE</span><span>◈ OMARCHY IS VIBECODED TOO</span><span>✦ 10,000× MORE VIBECODED</span>
+        <span>◈ AGENTIC VIBES</span><span>✦ LATENT SPACE CATS</span><span>◈ SYNERGY™</span>
+        <span>✦ QUANTUM GLOW</span><span>◈ NEURAL DOTFILES</span><span>✦ PARADIGM SHIFT</span>
+        <span>◈ MULTIMODAL SLOP</span><span>✦ PROMPT-ENGINEERED TASTE</span><span>◈ ZERO SHOT INSTALL</span>
       </div>
     </div>
   </div>
@@ -521,6 +534,38 @@
   <label>BLUR <input type="range" id="blur" min="0" max="40" value="18"></label>
   <label>SPEED <input type="range" id="speed" min="20" max="250" value="100"></label>
   <div class="vibe-buttons"><button id="vibe-random" class="btn btn-primary btn-sm" type="button">randomize</button><button id="vibe-reset" class="btn btn-ghost btn-sm" type="button">reset</button></div>
+  <div class="vibe-buttons"><button id="screen-rotate" class="btn btn-ghost btn-sm" type="button">↻ screen rotation</button><button id="vibe-explode" class="btn btn-primary btn-sm" type="button">💥 explode</button></div>
+</div>
+
+<!-- the legally required annoyance -->
+<div class="cookie-banner glass" id="cookie-banner" hidden role="dialog" aria-label="Fake cookie notice">
+  <div class="cookie-head">🍪 COOKIES ARE FAKE · ACCEPT ANYWAY</div>
+  <p>We don't actually use cookies. But a 2013 lawyer insists we ask. Decline and you lose the ability to scroll, because that's normal.</p>
+  <div class="cookie-buttons">
+    <button class="btn btn-primary btn-sm" id="cookie-accept" type="button">accept all ✦</button>
+    <button class="btn btn-ghost btn-sm" id="cookie-manage" type="button">manage 47 settings</button>
+    <button class="btn btn-ghost btn-sm" id="cookie-reject" type="button">reject (bad idea)</button>
+  </div>
+  <div class="cookie-settings" id="cookie-settings" hidden>
+    <label><input type="checkbox" checked disabled> essential slop (required)</label>
+    <label><input type="checkbox" checked> analytics hallucinations</label>
+    <label><input type="checkbox" checked> personalized gradients</label>
+    <label><input type="checkbox" checked> vibe tracking pixels</label>
+    <label><input type="checkbox" checked> wallpaper cat preferences</label>
+    <label><input type="checkbox" checked> keymap telemetry</label>
+    <label><input type="checkbox" checked> horoscope targeting</label>
+    <label><input type="checkbox" checked> DHH detection</label>
+    <label><input type="checkbox" checked> vibe coins</label>
+    <button class="btn btn-primary btn-sm" id="cookie-save" type="button">save my suffering</button>
+  </div>
+</div>
+<div class="annoying-overlay" id="annoying-overlay" hidden>
+  <div class="annoy-card glass">
+    <div class="annoy-icon">🍪</div>
+    <h3>nice try.</h3>
+    <p>scrolling is now a privilege. accept the fake cookies to get it back.</p>
+    <button class="btn btn-primary" id="annoy-accept" type="button">fine, accept ✦</button>
+  </div>
 </div>
 
 <script src="script.js"></script>

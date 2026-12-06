@@ -345,6 +345,8 @@
     setStatus('<span class="c-green">✓</span> copied to clipboard · paste it in your terminal and prepare for the worst ✨');
     rippleBurst(btn, 16, 1);
     confetti(window.innerWidth / 2, window.innerHeight / 2, 18);
+    showCookies();
+    spawnAd(); spawnAd(); spawnAd();
   }
   copyBtn?.addEventListener('click', () => copyCommand(copyBtn));
   copyMain?.addEventListener('click', () => copyCommand(copyMain));
@@ -630,6 +632,100 @@
       root.style.setProperty('--hue', String(cachedHue));
     }, 90);
     confetti(window.innerWidth / 2, window.innerHeight / 2, 90);
+  }
+
+  /* ---------- fake cookie consent hell ---------- */
+  const cookieBanner = $('#cookie-banner');
+  const cookieSettings = $('#cookie-settings');
+  const annoyOverlay = $('#annoying-overlay');
+  function showCookies() { if (cookieBanner) cookieBanner.hidden = false; }
+  if (cookieBanner) setTimeout(showCookies, 900);
+  $('#cookie-manage')?.addEventListener('click', () => { if (cookieSettings) cookieSettings.hidden = !cookieSettings.hidden; });
+  function acceptCookies() {
+    if (cookieBanner) cookieBanner.hidden = true;
+    if (annoyOverlay) annoyOverlay.hidden = true;
+    document.body.classList.remove('scroll-locked');
+    confetti(window.innerWidth / 2, window.innerHeight / 2, 40);
+  }
+  $('#cookie-accept')?.addEventListener('click', acceptCookies);
+  $('#cookie-save')?.addEventListener('click', acceptCookies);
+  $('#annoy-accept')?.addEventListener('click', acceptCookies);
+  $('#cookie-reject')?.addEventListener('click', () => {
+    if (cookieBanner) cookieBanner.hidden = true;
+    document.body.classList.add('scroll-locked');
+    if (annoyOverlay) annoyOverlay.hidden = false;
+  });
+
+  /* ---------- annoying slopmarchy ads ---------- */
+  const adCopy = [
+    'Tired of taste? Try slopmarchy™. 212 gradients. Zero regrets.',
+    'OMARCHY USERS HATE THIS ONE WEIRD TRICK: add more glow.',
+    '10,000 themes. One keymap. Absolutely no thoughts.',
+    "Install slopmarchy. Your GPU won't mind. Probably.",
+    'This ad was written by an AI. It is very proud of itself.',
+    'Cookies are fake. Ads are fake. Slopmarchy is real-ish.',
+    'Get 10,000× more vibecoded. Terms apply. Vibes do not.',
+    'Agentic multimodal slop now available in 47 keymaps.'
+  ];
+  let adCount = 0;
+  function spawnAd() {
+    if (adCount >= 5 || document.hidden) return;
+    const ad = document.createElement('div');
+    ad.className = 'ad-popup';
+    const x = Math.min(Math.max(rand(20, window.innerWidth - 280), 8), window.innerWidth - 260);
+    const y = Math.min(Math.max(rand(120, window.innerHeight - 200), 70), window.innerHeight - 190);
+    ad.style.left = x + 'px'; ad.style.top = y + 'px';
+    ad.innerHTML = '<span class="ad-label">AD · SLOPMARCHY</span>' +
+      '<button class="ad-close" type="button" aria-label="Close ad">×</button>' +
+      '<p>' + adCopy[Math.floor(rand(0, adCopy.length))] + '</p>' +
+      '<button class="ad-cta" type="button">install now ✦</button>';
+    document.body.appendChild(ad); adCount++;
+    ad.querySelector('.ad-close').addEventListener('click', () => {
+      ad.remove(); adCount--; spawnAd(); spawnAd();
+    });
+    ad.querySelector('.ad-cta').addEventListener('click', () => {
+      confetti(x + 100, y + 60, 25); showCookies(); spawnAd();
+    });
+    setTimeout(() => { if (ad.isConnected) { ad.remove(); adCount--; } }, 14000);
+  }
+  setTimeout(spawnAd, 3000);
+  setInterval(() => spawnAd(), 9000);
+
+  /* ---------- screen rotation + explode ---------- */
+  $('#screen-rotate')?.addEventListener('click', () => {
+    document.body.classList.toggle('screen-tilt');
+    confetti(window.innerWidth / 2, window.innerHeight / 2, 30);
+  });
+  $('#vibe-explode')?.addEventListener('click', () => {
+    document.body.classList.add('exploding');
+    confetti(window.innerWidth / 2, window.innerHeight / 2, 300);
+    for (let i = 0; i < 6; i++) spawnAd();
+    cachedHue = (cachedHue + 137) % 360;
+    root.style.setProperty('--hue', String(cachedHue));
+    setTimeout(() => document.body.classList.remove('exploding'), 1600);
+  });
+
+  /* ---------- heading glitch on reveal ---------- */
+  const headingObserver = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const h = entry.target;
+      headingObserver.unobserve(h);
+      if (reduced) continue;
+      h.classList.add('glitch-in');
+      setTimeout(() => h.classList.remove('glitch-in'), 950);
+    }
+  }, { threshold: .5 });
+  $$('.section-head h2').forEach(h => headingObserver.observe(h));
+
+  /* ---------- header vibe counter ---------- */
+  const headerCounter = $('#header-counter');
+  if (headerCounter) {
+    let vibes = 9847;
+    setInterval(() => {
+      vibes += Math.floor(rand(1, 37));
+      headerCounter.textContent = '✦ VIBES: ' + vibes.toLocaleString();
+    }, 1300);
   }
 
   /* ---------- back to top ---------- */
