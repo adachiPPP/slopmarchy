@@ -1,0 +1,204 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 42,
+  "spacing": 6,
+  "margin": "8 12 4 12",
+  "modules-left": [
+    "hyprland/workspaces",
+    "custom/slop",
+    "custom/vibes",
+    "custom/horoscope",
+    "custom/keymap",
+    "custom/theme",
+    "custom/tabs",
+    "custom/gpu",
+    "cpu",
+    "memory",
+    "disk",
+    "temperature",
+    "network",
+    "bluetooth",
+    "battery",
+    "pulseaudio",
+    "custom/clock-fancy",
+    "tray"
+  ],
+  "modules-center": [
+    "custom/marquee",
+    "custom/ai-status"
+  ],
+  "modules-right": [
+    "custom/hallucinations",
+    "custom/gradient-count",
+    "custom/keymap-count",
+    "custom/theme-count",
+    "custom/restraint",
+    "custom/browser-tabs-right",
+    "custom/cat-wallpaper",
+    "custom/omarchy-detector",
+    "hyprland/window"
+  ],
+
+  "hyprland/workspaces": {
+    "disable-scroll": false,
+    "all-outputs": false,
+    "show-special": true,
+    "format": "{icon}",
+    "format-icons": {
+      "1": "✦", "2": "◈", "3": "✧", "4": "🌀", "5": "💠",
+      "6": "🔥", "7": "🧠", "8": "⭐", "9": "♾", "10": "☠",
+      "11": "🤖", "12": "✨", "active": "✦", "urgent": "🔥",
+      "empty": "·", "special": "💤"
+    }
+  },
+
+  "hyprland/window": {
+    "format": "◢ {title} ◤",
+    "max-length": 52,
+    "separate-outputs": true
+  },
+
+  "custom/slop": {
+    "exec": "echo '✦ slopmarchy'",
+    "interval": 3600,
+    "tooltip": true,
+    "on-click": "notify-send slopmarchy '10,000x more vibecoded'"
+  },
+  "custom/vibes": {
+    "exec": "~/.config/slopmarchy/scripts/vibe-check.sh --short",
+    "interval": 7,
+    "format": "✦ {}",
+    "tooltip": true
+  },
+  "custom/horoscope": {
+    "exec": "~/.config/slopmarchy/scripts/horoscope.sh",
+    "interval": 600,
+    "format": "🔮 {}",
+    "tooltip": true
+  },
+  "custom/keymap": {
+    "exec": "~/.config/slopmarchy/scripts/keymap-roulette.sh",
+    "interval": 20,
+    "format": "⌨ {}",
+    "tooltip": true
+  },
+  "custom/theme": {
+    "exec": "basename $(readlink -f ~/.config/slopmarchy/hypr/themes.conf 2>/dev/null) 2>/dev/null || echo theme-00001",
+    "interval": 30,
+    "format": "🎨 {}"
+  },
+  "custom/tabs": {
+    "exec": "echo '47 tabs'",
+    "interval": 60,
+    "format": "🗂 {}"
+  },
+  "custom/gpu": {
+    "exec": "echo 'feelings: valid'",
+    "interval": 60,
+    "format": "🎮 {}"
+  },
+  "custom/clock-fancy": {
+    "exec": "date '+%a %d %b · %H:%M:%S ✦ vibes'",
+    "interval": 1,
+    "format": "{}"
+  },
+  "custom/marquee": {
+    "exec": "echo 'OMARCHY IS VIBECODED TOO · SLOPMARCHY IS 10,000x MORE · TASTE IS A BUG · '",
+    "interval": 3600,
+    "max-length": 90
+  },
+  "custom/ai-status": {
+    "exec": "echo 'slop-7b: hallucinating responsibly'",
+    "interval": 30,
+    "format": "🤖 {}"
+  },
+  "custom/hallucinations": {
+    "exec": "echo '∞/s'",
+    "interval": 30,
+    "format": "🧠 {}"
+  },
+  "custom/gradient-count": {
+    "exec": "echo '212'",
+    "interval": 3600,
+    "format": "🌈 {} gradients"
+  },
+  "custom/keymap-count": {
+    "exec": "echo '47'",
+    "interval": 3600,
+    "format": "⌨ {} keymaps"
+  },
+  "custom/theme-count": {
+    "exec": "echo '10,000'",
+    "interval": 3600,
+    "format": "✧ {} themes"
+  },
+  "custom/restraint": {
+    "exec": "echo 'DELETE'",
+    "interval": 3600,
+    "format": "☠ restraint: {}"
+  },
+  "custom/browser-tabs-right": {
+    "exec": "echo '47/47'",
+    "interval": 60,
+    "format": "🗂 {}"
+  },
+  "custom/cat-wallpaper": {
+    "exec": "echo 'cat in tokyo'",
+    "interval": 3600,
+    "format": "🐈 {}"
+  },
+  "custom/omarchy-detector": {
+    "exec": "echo 'mocked'",
+    "interval": 3600,
+    "format": "🎯 omarchy: {}"
+  },
+
+  "cpu": {
+    "format": " cpu: {usage}% 🧠",
+    "interval": 2,
+    "tooltip": true
+  },
+  "memory": {
+    "format": " mem: {}% 💾",
+    "interval": 2,
+    "tooltip": true
+  },
+  "disk": {
+    "path": "/",
+    "format": " disk: {}% 🗄",
+    "interval": 60,
+    "tooltip": true
+  },
+  "temperature": {
+    "tooltip-format": "{temp}°C",
+    "interval": 5,
+    "format": " 🌡 {temp}°C"
+  },
+  "network": {
+    "format-wifi": " 📶 {essid} ",
+    "format-ethernet": " 🖧 connected ",
+    "format-disconnected": " 📴 offline ",
+    "tooltip-format": "{ifname}: {ipaddr}"
+  },
+  "bluetooth": {
+    "format": " 🔵 {} ",
+    "format-disabled": " ⚪ off "
+  },
+  "battery": {
+    "format": " 🔋 {capacity}% ",
+    "format-charging": " ⚡ {capacity}% ",
+    "format-full": " 🔋 full ",
+    "interval": 10
+  },
+  "pulseaudio": {
+    "format": " 🎵 {volume}% ",
+    "format-muted": " 🔇 muted ",
+    "scroll-step": 5,
+    "tooltip-format": "{description}"
+  },
+  "tray": {
+    "spacing": 8,
+    "icon-size": 18
+  }
+}
