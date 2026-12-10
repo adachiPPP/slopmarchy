@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d59ad"/><stop offset=".5" stop-color="#6b938b"/><stop offset="1" stop-color="#0b0716"/></linearGradient><radialGradient id="s"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#8d59ad" stop-opacity="0"/></radialGradient></defs>
+  <rect width="3840" height="2160" fill="url(#g)"/><circle cx="1920" cy="900" r="620" fill="url(#s)"/>
+  <g fill="#0b0716" opacity=".85"><path d="M1500 1500 q420-420 840 0 l-120 360 h-600 z"/><path d="M1640 1180 l-90-260 190 120zM2200 1180 l90-260-190 120z"/></g>
+  <text x="1920" y="2020" text-anchor="middle" font-family="monospace" font-size="96" fill="#fff" opacity=".55">NEON CAT 17 · SLOPMARCHY</text>
+</svg>

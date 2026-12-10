@@ -18,7 +18,8 @@ No build step, no dependencies, no network requests.
 - `index.html` — all the sections and copy
 - `styles.css` — the eye candy: animated auroras, glass panels, conic-gradient borders, grid floor, scanlines, noise, marquee, shimmer text, and responsive/reduced-motion rules
 - `script.js` — particle canvas, cursor glow + trail, scroll reveals, 3D card tilt, magnetic buttons, typing terminal, counting stats, copy-to-clipboard, confetti/sparkles, scroll meter, theme cycler, and the floating **vibe controls** panel
-- `install.sh` — the joke installer served at `slopmarchy.adachip.dev/install.sh`; prints fake progress and random absurd status lines, changes nothing on your system
+- `install.sh` — real installer: backs up existing configs, installs the working dotfiles, then prints a few seconds of silly status lines. Run with `--yes` to skip the prompt, `--reload` to also run `hyprctl reload`.
+- `dotfiles/` — **actually working** Hyprland / Waybar / Quickshell configs with 10,000 applicable themes, 28 wallpapers, real playerctl media, real weather and custom icons. See `dotfiles/README.md`.
 
 Use the ✨ button in the bottom-right corner to randomize chaos, glow, blur, speed, and hue. The big **copy it** button copies the install command to your clipboard — nothing is executed by the website.
 

@@ -46,7 +46,12 @@ waybar/
   config             JSON config with 30+ modules
   style.css          huge neon/glass/animated stylesheet
 quickshell/
-  Shell.qml          top bar, bottom eq bars, overlay panel
+  Shell.qml          rounded top bar, bottom eq strip, desktop widgets
+  ControlCenter.qml  Noctalia-style control center (12+ fake pages)
+  AppLauncher.qml    Noctalia-style app launcher with search/tabs/grid
+  Icons.qml          25 hand-drawn neon SVG icons, embedded as data URIs
+  Paths.qml          generated absolute path to helper scripts
+icons/               source SVGs for the icon set
 scripts/
   vibe-check.sh, horoscope.sh, keymap-roulette.sh,
   wallpaper-sleep.sh, vibe-daemon.sh, theme-roulette.sh
@@ -78,7 +83,15 @@ sh generate-themes.sh
 
 ## Notes
 
-- Quickshell APIs vary between versions; `Shell.qml` is a maximalist joke config and may need small adjustments for your Quickshell build.
+- `Shell.qml` uses `ShellRoot` + `WlrLayershell` and was tested with Quickshell 0.3.x. Launch it with `qs -p ~/.config/quickshell/Shell.qml` (or `qs -p ~/slopmarchy/dotfiles/quickshell/Shell.qml` from the source tree). A Qt-version-mismatch warning from `qs` is a packaging issue, not this config.
+- The top bar, bottom strip, and desktop widgets are instantiated with `Variants { model: Quickshell.screens }` — one set per connected monitor, and they follow monitors as they're plugged/unplugged.
+- Click the bar to open the control center; click the 🔍 pill to open the app launcher. Escape/✖ closes them. Launcher tiles call real executables; joke tiles just close the launcher.
+- Media page controls call real `playerctl` commands via `scripts/music.sh` (previous, next, play/pause, stop, seek ±5s, volume up/down). Metadata is polled every 5s and shown in the bar.
+- Wallpaper page lists 28 wallpapers (25 generated SVGs + 3 from Downloads) with real thumbnails and applies the selected one via `scripts/set-wallpaper.sh` (starts hyprpaper if needed, falls back to swaybg; never reloads Hyprland).
+- **Themes page is real**: type a number 1–10000, use the slider, previous/next or random, then apply. `scripts/apply-theme.sh` writes the active `source = ...` into `hypr/themes.conf`, recolors waybar and runs `hyprctl reload` (no session kill).
+- Home page shows the live clock, live weather from Open-Meteo, and real album art/metadata from playerctl.
+- The control center has a **Settings** page where you type a real **country** and **state/city**; the Weather page fetches live data from Open-Meteo (no API key) via `scripts/weather.sh`. Requires network access; it shows an error instead of fake numbers when offline.
+- Desktop widgets (clock, audio visualizer, wallpaper preview, AI status) live on the background layer and don't steal keyboard focus.
 - Waybar config is plain JSON (no comments), with modules pointing at the joke scripts.
 - Hyprland config uses common directives, but sourcing it will change your workspace names, keybinds, borders, blur, and window rules — that's the point. Opt in deliberately.
 - Omarchy compatibility: 0%. Cookies: fake.
