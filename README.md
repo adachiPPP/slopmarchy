@@ -11,7 +11,9 @@ python3 -m http.server 8000
 # then visit http://localhost:8000
 ```
 
-No build step, no dependencies, no network requests.
+No build step, no dependencies, no network requests for the site itself.
+
+For a piped install (`curl -fsSL …/install.sh | sh`), the installer reads y/n from `/dev/tty` instead of stdin, and finds the dotfiles locally or downloads `dotfiles.tar.gz` from the same host. Upload `dotfiles.tar.gz` next to `install.sh` on `slopmarchy.adachip.dev`. For non-interactive use: `curl … | sh -s -- --yes`.
 
 ## What's inside
 

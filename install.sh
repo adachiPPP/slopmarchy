@@ -4,7 +4,27 @@
 # configs, 28 wallpapers, 10,000 themes, playerctl media and real weather.
 set -eu
 
-SRC=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+# With `curl ... | sh`, $0 is just "sh" and stdin is the script itself.
+# Resolve the source dir robustly and always ask on /dev/tty when available.
+case "$0" in
+  */*) SRC=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) ;;
+  *)   SRC="$PWD" ;;
+esac
+if [ ! -f "$SRC/dotfiles/install.sh" ]; then
+  for candidate in "$HOME/slopmarchy/dotfiles/install.sh" "$PWD/slopmarchy/dotfiles/install.sh" "$PWD/dotfiles/install.sh"; do
+    if [ -f "$candidate" ]; then
+      SRC=$(CDPATH= cd -- "$(dirname -- "$(dirname -- "$candidate")")" && pwd)
+      break
+    fi
+  done
+fi
+if [ ! -f "$SRC/dotfiles/install.sh" ] && command -v curl >/dev/null 2>&1; then
+  TMP=$(mktemp -d)
+  if curl -fsSL https://slopmarchy.adachip.dev/dotfiles.tar.gz -o "$TMP/dotfiles.tar.gz" 2>/dev/null; then
+    tar -xzf "$TMP/dotfiles.tar.gz" -C "$TMP" 2>/dev/null || true
+    [ -f "$TMP/dotfiles/install.sh" ] && SRC="$TMP"
+  fi
+fi
 ASSUME_YES=no
 for arg in "$@"; do
   case "$arg" in --yes|-y) ASSUME_YES=yes ;; esac
@@ -22,7 +42,11 @@ printf '\n'
 
 if [ "$ASSUME_YES" != yes ]; then
   printf '  continue? [y/N] '
-  read -r answer || answer=''
+  if [ -r /dev/tty ]; then
+    read -r answer < /dev/tty || answer=''
+  else
+    read -r answer || answer=''
+  fi
   case "$answer" in
     y|Y|yes|YES|Yes) ;;
     *) printf '  aborted. nothing changed.\n'; exit 0 ;;

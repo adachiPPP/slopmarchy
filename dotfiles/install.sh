@@ -22,7 +22,11 @@ if [ "$ASSUME_YES" != yes ]; then
   printf '  backup:       %s\n' "$BACKUP"
   printf '  reload:       %s (never kills your session)\n' "$DO_RELOAD"
   printf '\nthis will OVERWRITE those config folders. continue? [y/N] '
-  read -r answer || answer=''
+  if [ -r /dev/tty ]; then
+    read -r answer < /dev/tty || answer=''
+  else
+    read -r answer || answer=''
+  fi
   case "$answer" in
     y|Y|yes|YES|Yes) ;;
     *) printf 'aborted. nothing was changed.\n'; exit 0 ;;
